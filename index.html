@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>English 11 - Tổng hợp trắc nghiệm HK2</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #eef2f7;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .quiz-card {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.2);
+            overflow: hidden;
+            position: relative;
+        }
+        .quiz-header {
+            background: #1e3c72;
+            color: white;
+            padding: 18px 24px;
+            text-align: center;
+            position: relative;
+        }
+        .quiz-header h1 { margin: 0; font-size: 1.6rem; }
+        .quiz-header p { margin: 6px 0 0; opacity: 0.8; font-size: 0.85rem; }
+        .attempt-counter {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(255,255,255,0.25);
+            backdrop-filter: blur(4px);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 10;
+        }
+        .attempt-counter .count-value {
+            background: #ffc107;
+            color: #1e3c72;
+            padding: 2px 8px;
+            border-radius: 30px;
+            margin-left: 4px;
+            font-weight: 700;
+        }
+        .quiz-body { padding: 28px 28px 20px; min-height: 450px; }
+        .counter {
+            background: #e9ecef;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+        .question-text {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #0a2b44;
+            margin-bottom: 28px;
+            line-height: 1.4;
+            border-left: 5px solid #f39c12;
+            padding-left: 18px;
+        }
+        .options-area { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+        .option-btn {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 60px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option-btn:hover { background: #eef2ff; border-color: #3b82f6; }
+        .option-btn.correct-highlight { background: #d4edda; border-color: #28a745; }
+        .option-btn.wrong-highlight { background: #f8d7da; border-color: #dc3545; }
+        .prefix {
+            font-weight: 800;
+            background: #e2e8f0;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+        }
+        .feedback-badge { margin-left: auto; font-size: 0.9rem; font-weight: 600; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 25px; gap: 15px; }
+        .nav-btn {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.1s;
+            flex: 1;
+            text-align: center;
+        }
+        .nav-btn:hover:not(:disabled) { background: #2c5282; }
+        .nav-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+        .progress-info { font-size: 0.8rem; color: #2c3e66; margin-top: 15px; text-align: center; }
+        .question-status {
+            display: inline-block;
+            margin-left: 12px;
+            font-size: 0.8rem;
+            padding: 4px 12px;
+            border-radius: 40px;
+            background: #e9ecef;
+        }
+        .question-status.answered { background: #d4edda; color: #155724; }
+        .footer-note { background: #f1f5f9; padding: 12px; text-align: center; font-size: 0.7rem; color: #475569; border-top: 1px solid #ddd; }
+        @media (max-width: 550px) {
+            .question-text { font-size: 1.2rem; }
+            .option-btn { padding: 10px 16px; }
+            .nav-btn { padding: 10px 16px; }
+            .attempt-counter { font-size: 0.7rem; padding: 4px 10px; top: 10px; right: 12px; }
+        }
+        .writing-section {
+            background: #f8f9fa;
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #dee2e6;
+        }
+        .writing-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f39c12;
+        }
+        .writing-item {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .writing-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #0a2b44;
+        }
+        .writing-answer {
+            font-family: monospace;
+            background: #f1f3f5;
+            padding: 10px;
+            border-radius: 12px;
+            margin-top: 8px;
+            color: #2c3e66;
+        }
+        .show-answer-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+        .toggle-writing {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-card" id="quizApp">
+    <div class="quiz-header">
+        <div class="attempt-counter" id="attemptCounter">
+            <span>📊</span> Lượt chọn: <span id="attemptCount" class="count-value">0</span>
+        </div>
+        <h1>📚 ENGLISH 11 - TỔNG HỢP TRẮC NGHIỆM HK2</h1>
+        <p>✅ Chọn đúng → tự động sang câu tiếp | Có thể quay lại xem đáp án</p>
+    </div>
+    <div class="quiz-body" id="dynamicContent">
+        <div style="text-align:center; padding: 40px;">Đang tải câu hỏi...</div>
+    </div>
+    <div class="footer-note">
+        🔀 Câu hỏi và thứ tự đáp án được xáo trộn ngẫu nhiên. Chọn đáp án đúng sẽ tự động chuyển câu.
+    </div>
+</div>
+
+<script>
+    // ==================== TẤT CẢ CÂU HỎI TRẮC NGHIỆM ====================
+    // Tổng hợp từ Test 7 (107 câu) + Test 8 (96 câu trắc nghiệm) = 203 câu
+    
+    // -------------------- TEST 7 (107 câu) --------------------
+    const test7Questions = [
+        // VOCABULARY (1-50)
+        { text: "______ is a type of dancing where carefully organized movements tell a story or express an idea.", options: ["Ballet", "Novel", "Opera", "Sitcom"], correct: 0 },
+        { text: "______ is an amusing programme in which there is a different story each week about the same group of people.", options: ["sitcom", "mime", "play", "opera"], correct: 0 },
+        { text: "______ is a short play where the actors use only movements to express what they want to say.", options: ["dance", "novel", "poem", "mime"], correct: 3 },
+        { text: "He made detailed ______ of animals and flowers in his book.", options: ["situations", "sculptures", "drawings", "musicals"], correct: 2 },
+        { text: "The museum has several life-sized ______ of people and animals.", options: ["paintings", "sculptures", "characters", "novels"], correct: 1 },
+        { text: "______ is a short film that is made by photographing a series of drawings.", options: ["cartoon", "sitcom", "poem", "opera"], correct: 0 },
+        { text: "This modern music that is popular, especially with young people, and usually consists of simple tunes with a strong beat.", options: ["Classical music", "Pop music", "Country music", "Folk music"], correct: 1 },
+        { text: "______ is a piece of writing that is intended to be acted in a theatre or on radio or television.", options: ["play", "novel", "ballet", "opera"], correct: 0 },
+        { text: "The book which is a long printed story about imaginary characters and events is called a(n) ______.", options: ["story", "novel", "opera", "orchestra"], correct: 1 },
+        { text: "______ is a style of popular music in which people sing and play guitars, without any electronic equipment.", options: ["Classical music", "Pop music", "Country music", "Folk music"], correct: 3 },
+        { text: "The person who arranges how dancers should move during a performance is a ______.", options: ["playwright", "actor", "director", "choreographer"], correct: 3 },
+        { text: "Someone who writes plays we often call a(n) ______.", options: ["playwright", "actor", "director", "poet"], correct: 0 },
+        { text: "A(n) ______ is a person who writes music, especially classical music.", options: ["musician", "composer", "conductor", "novelist"], correct: 1 },
+        { text: "A group of people who come to watch and listen to someone speaking or performing public are ______.", options: ["buskers", "models", "conductors", "audiences"], correct: 3 },
+        { text: "A person who performs on the street throwing and catching a set of balls is a ______.", options: ["busker", "model", "conductor", "sculptor"], correct: 0 },
+        { text: "The person who wears clothes so that they can be photographed or shown to possible buyers is a(n) ______.", options: ["poet", "dentist", "actress", "model"], correct: 3 },
+        { text: "We are ______ a survey to find out what our customers think of their local bus service.", options: ["carving", "creating", "conducting", "sculpting"], correct: 2 },
+        { text: "To Hoai often ______ very interesting stories about his native village and animals.", options: ["writes", "composes", "appears", "conducts"], correct: 0 },
+        { text: "Before every concert, their daughter worries about how well she will ______.", options: ["compose", "perform", "conduct", "carve"], correct: 1 },
+        { text: "He wanted to give up acting and start ______ his own films.", options: ["appearing", "conducting", "performing", "directing"], correct: 3 },
+        { text: "The statue of Rocky outside the Philadelphia Museum of Art is very ______ with tourists all over the world.", options: ["popular", "interested", "crowded", "fond"], correct: 0 },
+        { text: "Tourists' taking photo in front of the statue of Rocky ______ the artist Jessie Hemmons knitting a bright pink jacket and putting it on the statue of the boxer.", options: ["calmed", "irritated", "calmed down", "relaxed"], correct: 1 },
+        { text: "Pedestrians stopped outside the shop to ______ her piece of art and motorists slowed down to take a closer look.", options: ["compose", "make", "photograph", "construct"], correct: 2 },
+        { text: "People's reaction ______ Magda to make covers for other objects in the street, such as stop sign, a lamp post, a parking meter, etc.", options: ["investigated", "sculpture", "compose", "inspired"], correct: 3 },
+        { text: "Jessie ______ the words 'Go see the art' on the front of the jacket so that more people will visit the gallery and this form of street art has become known as 'yarn bombing'.", options: ["wrote", "printed", "carved", "knitted"], correct: 3 },
+        { text: "There are now yarn bombing groups in ______ of countries all over the world.", options: ["numbers", "members", "dozens", "varieties"], correct: 2 },
+        { text: "They photograph and ______ their works and upload them to the internet.", options: ["worry", "film", "irritate", "relax"], correct: 1 },
+        { text: "Some people argue that covering public objects in wool is vandalism and littering, but police appear to have a relatively relaxed ______ towards yarn bombers.", options: ["attitude", "look", "work", "investigation"], correct: 0 },
+        { text: "The police might interrupt yarn bombers if they see them at work in the street, but they do not often view them as ______.", options: ["criminals", "pedestrians", "motorists", "prisoner"], correct: 0 },
+        { text: "If you see yarn bombing as a bit of fun that ______ up drab cities, it is a craze that is likely to continue.", options: ["makes", "brightens", "puts", "sets"], correct: 1 },
+        { text: "They saw an amazing collection of Ancient Egyptian jewellery at the ______.", options: ["circus", "arena", "museum", "theatre"], correct: 2 },
+        { text: "We enjoy watching acrobats at the ______, but we don't think they should use animals.", options: ["library", "comedy club", "art gallery", "circus"], correct: 3 },
+        { text: "On Thursday evenings at my local ______ anyone can have a go at being a comedian.", options: ["art gallery", "opera house", "concert hall", "comedy club"], correct: 3 },
+        { text: "She went to see Mozart's The Magic Flute at the Met, a world famous ______ in New York.", options: ["theatre", "comedy club", "opera house", "concert hall"], correct: 2 },
+        { text: "Some of these Impressionist paintings are privately owned and have never been seen in any ______.", options: ["Arena", "Art gallery", "Comedy club", "Library"], correct: 1 },
+        { text: "The Globe is a ______ in London where Shakespeare's plays are performed.", options: ["theatre", "museum", "art gallery", "circus"], correct: 0 },
+        { text: "While we were in Vienna, we went to a ______ to hear a Beethoven piano recital.", options: ["concert hall", "comedy club", "art gallery", "opera house"], correct: 0 },
+        { text: "At the O2 ______ in London, up to twenty thousand people can watch some of the biggest acts in music.", options: ["circus", "arena", "library", "theatre"], correct: 1 },
+        { text: "The British ______ holds around 170 million books and other items for students and researchers to access.", options: ["comedy club", "museum", "library", "art gallery"], correct: 2 },
+        { text: "It's ______ on the author's experience of the unjust treatment of African Americans in 1930s America.", options: ["identified", "recommended", "made", "based"], correct: 3 },
+        { text: "If the ______ tries to write quickly and naturally he loses accuracy.", options: ["forger", "artist", "dweller", "criminal"], correct: 0 },
+        { text: "Fifty-eight of his paintings have been ______ by police as forgeries and several more are being examined by experts.", options: ["produced", "identified", "engraved", "carved"], correct: 1 },
+        { text: "They ______ a survey of approximately 2,000 people living in the area.", options: ["made", "performed", "committed", "conducted"], correct: 3 },
+        { text: "Are tests that you take as practice before the official examinations called ______?", options: ["blocks", "Mocks", "Finals", "Exams"], correct: 1 },
+        { text: "My uncle was a famous pre-war ______, he had composed hundreds of songs becoming the listeners' favorites.", options: ["writer", "composer", "reporter", "singer"], correct: 1 },
+        { text: "The experiences that happen to you over many years, and how happy or successful you are, especially when this is told in a story, film are ______.", options: ["experiences", "adventures", "events", "memories"], correct: 0 },
+        { text: "An amusing programme in which there is a different story each week about the same group of people is ______.", options: ["soap", "documentary", "sitcom", "podcast"], correct: 2 },
+        { text: "Many people consider her among the best writers of her ______.", options: ["band", "group", "generation", "period"], correct: 2 },
+        { text: "Visitors spent the day ______ temples and other historic buildings.", options: ["going sightseeing at", "coming over", "coming down", "dropping by"], correct: 0 },
+        { text: "After tax and other deductions, he only ______ home £200 a week.", options: ["finds", "earns", "spends", "costs"], correct: 1 },
+        // GRAMMAR Test 7 (51-97)
+        { text: "______ yet?", options: ["Has the essay been written", "Has the essay written", "Did the essay write", "Was the essay be written"], correct: 0 },
+        { text: "They have not used this typewriter for a long time.", options: ["For a long time has not been used this typewriter.", "This typewriter has not used for a long time.", "This typewriter has been not used for a long time.", "This typewriter has not been used for a long time."], correct: 3 },
+        { text: "They do not allow smoking in schools.", options: ["Smoking is not allowed in schools.", "Schools are not allowed smoking.", "In schools are not allowed smoking.", "Smoking in schools do not allow."], correct: 0 },
+        { text: "Peter and Tom ______ in an accident yesterday.", options: ["are hurt", "were hurt", "were hurt", "have been hurt"], correct: 1 },
+        { text: "The fire ______ by an electrical fault.", options: ["could have caused", "could been have caused", "could have been caused", "have caused"], correct: 2 },
+        { text: "My house ______ white.", options: ["used to paint", "are used to being painted", "used to be painted", "used to painted"], correct: 2 },
+        { text: "Chinese ______ by more than one billion people all over the world.", options: ["speaks", "is speaking", "spoken", "is spoken"], correct: 3 },
+        { text: "Who established that museum?", options: ["Who was established that museum?", "Was that museum established by who?", "By whom was that museum established?", "Did that museum establish by whom?"], correct: 2 },
+        { text: "Up to now, Down's syndrome ______.", options: ["has not been cured", "has not to be cured", "has not cured", "has not been curing"], correct: 0 },
+        { text: "They do not understand what he is saying.", options: ["He is not being understood.", "He is not understood.", "What he is saying is not being understood.", "What he is saying is not understood."], correct: 3 },
+        { text: "The picture ______ on the wall by my mother yesterday.", options: ["placed", "has been placed", "was placing", "has placed"], correct: 1 },
+        { text: "They consider stamp collecting as a favorite pastime.", options: ["A favorite pastime is considered stamp collecting.", "A favorite pastime is to be considered stamp collecting by them.", "Stamp collecting is considered as a favorite pastime.", "Stamp collecting is considered to be as a favorite pastime."], correct: 2 },
+        { text: "The cutting down of trees ______ to prevent forest destruction.", options: ["should control", "should be controlled", "would control", "controlling"], correct: 1 },
+        { text: "They do not know anything about the extinction of that species.", options: ["Anything about the extinction of that species is not known by them.", "The extinction of that species is not known anything.", "Nothing is known about the extinction of that species.", "Nothing about the extinction of that species is not known."], correct: 2 },
+        { text: "John wrote this novel, didn't he?", options: ["This novel was written by John, didn't he?", "This novel was written by John, wasn't it?", "Did this novel be written by John, didn't he?", "Did this novel be written by John, didn't it?"], correct: 1 },
+        { text: "The vase of roses was put ______.", options: ["on the table by Mary yesterday morning", "on the table yesterday morning by Mary", "by Mary on the table yesterday morning", "yesterday morning on the table by Mary"], correct: 0 },
+        { text: "When did they first discover that island?", options: ["When did that island first discover?", "When was that island first discovered?", "When that island was first discovered?", "When was first discovered that island?"], correct: 1 },
+        { text: "Our plan ______ by the members of the committee.", options: ["considers", "considered", "is considering", "is being considered"], correct: 3 },
+        { text: "No one has told me about the project before.", options: ["The project has not told to me before.", "The project has been not told to me before.", "I have not told about the project before.", "I have not been told about the project before."], correct: 3 },
+        { text: "Preparations ______ during last month before the competition started.", options: ["had made", "had being made", "had been being made", "had been making"], correct: 2 },
+        { text: "We had our luggage ______ when we arrived at the airport yesterday.", options: ["carried", "carrying", "carry", "to carry"], correct: 0 },
+        { text: "Tam got his bicycle ______ yesterday.", options: ["repair", "repairing", "repaired", "to repair"], correct: 2 },
+        { text: "Nam went to the hairdresser's to have his hair ______.", options: ["cut", "cutting", "cuts", "to cut"], correct: 0 },
+        { text: "He has his motorbike ______ at the garage twice a week.", options: ["got", "cutting", "washed", "to cut"], correct: 2 },
+        { text: "She ______ her car washed last night by Jack.", options: ["get", "got", "had", "have"], correct: 2 },
+        { text: "We never ______ our clothes ______ by our parents.", options: ["get - wash", "get - washed", "get - washes", "have - to wash"], correct: 1 },
+        { text: "We had the money ______ to the homeless shelter.", options: ["given", "give", "gave", "giving"], correct: 0 },
+        { text: "My parents are going to have a new house ______ so as to marry my brother.", options: ["build", "built", "building", "to build"], correct: 1 },
+        { text: "Have these flowers ______ to her office, please.", options: ["taken", "taking", "take", "to take"], correct: 0 },
+        { text: "You should get your car ______ before going.", options: ["servicing", "service", "serviced", "serviced"], correct: 2 },
+        { text: "We'll have a new dress ______ for our daughter before her new school year.", options: ["making", "make", "made", "makes"], correct: 2 },
+        { text: "According to medical experts, pupils should have their eyes ______ regularly.", options: ["tested", "to test", "testing", "tested"], correct: 3 },
+        { text: "After the storm a few days ago, they had the roof ______.", options: ["repair", "repaired", "repairing", "repair"], correct: 1 },
+        { text: "They have just got air conditioning ______ in their house so that their children can sleep well at night.", options: ["install", "to install", "installed", "installing"], correct: 2 },
+        { text: "The villagers have had the use of this washing machine ______ by this engineer.", options: ["explain", "explained", "explaining", "explains"], correct: 1 },
+        { text: "By ______ the housework done, our children have time to further their studies.", options: ["taking", "to have", "having", "to get"], correct: 2 },
+        { text: "The government has had new houses ______ in the rural areas for the poor.", options: ["build", "built", "to be built", "building"], correct: 1 },
+        { text: "It's about time you got your house ______ to get new year.", options: ["whitewash", "whitewashed", "whitewashing", "to whitewash"], correct: 1 },
+        { text: "He's sorry. He's late, but he ______ his watch ______ on the way here.", options: ["have - cleaned", "had - clean", "had - cleaned", "had - to clean"], correct: 2 },
+        { text: "She would like to get her shoes ______ at one.", options: ["repair", "repairing", "repaired", "being repaired"], correct: 2 },
+        { text: "According to the school schedule, students will have their eyes ______ after each semester.", options: ["checked", "check", "to check", "checking"], correct: 0 },
+        { text: "His mother got a new website ______ for her business.", options: ["design", "designed", "to design", "designing"], correct: 1 },
+        { text: "We ______ our class photo chosen for the front cover of their educational magazine this time.", options: ["make", "have", "find", "let"], correct: 1 },
+        { text: "Your homework ______ returned to you tomorrow afternoon.", options: ["will be", "is", "has been", "was"], correct: 0 },
+        { text: "As she was walking home last night, she thought that she ______ followed.", options: ["is", "has been", "was being", "had"], correct: 2 },
+        { text: "Right now the match ______ watched by millions of people round the world.", options: ["is", "was being", "has been", "is being"], correct: 3 },
+        { text: "By the time they put the fire out, most of the opera house ______.", options: ["has been destroyed", "was going to be destroyed", "are going to be destroyed", "had been destroyed"], correct: 3 },
+        // WORD FORM Test 7 (98-107)
+        { text: "She left the letter there ______ so that you'd see it. (deliberate)", options: ["deliberate", "deliberately", "deliberation", "deliberating"], correct: 1 },
+        { text: "Most of the ______ have a negative attitude towards tattoos and other forms of body art. (employ)", options: ["employ", "employee", "employers", "employment"], correct: 2 },
+        { text: "Has anyone gone further than composer John Cage in the search for ______? (original)", options: ["original", "originally", "originality", "originate"], correct: 2 },
+        { text: "There have been ______ delays on the freeway because of an accident. (expect)", options: ["expect", "expected", "unexpected", "expecting"], correct: 2 },
+        { text: "These ______ complex communicative demands establish the conditions in which simple gestures are particularly useful. (relativity)", options: ["relative", "relatively", "relation", "relate"], correct: 1 },
+        { text: "The ______ made a deliberate choice to use bold and vibrant colors in her painting. (art)", options: ["art", "artist", "artistic", "artistry"], correct: 1 },
+        { text: "The idea for the new product ______ from a deliberate market research analysis conducted by the company. (origin)", options: ["originated", "original", "originally", "origin"], correct: 0 },
+        { text: "The style of the painting was so ______ that it stood out from all the other works in the exhibit. (distinct)", options: ["distinct", "distinctly", "distinction", "distinctive"], correct: 3 },
+        { text: "He is not only a talented singer but also a ______ gifted composer who can play multiple instruments. (music)", options: ["music", "musical", "musically", "musician"], correct: 2 },
+        { text: "The teacher made a ______ effort to give each student individual attention. (attention)", options: ["attentive", "attentively", "attention", "attending"], correct: 0 }
+    ];
+
+    // -------------------- TEST 8 (96 câu trắc nghiệm) --------------------
+    const test8Questions = [
+        // VOCABULARY (câu 1-40, 41-50)
+        { text: "Three quarters of the island's ______ speak English.", options: ["residents", "visitors", "skyscrapers", "boulevards"], correct: 0 },
+        { text: "He is a regular ______ between Haiphong and Hanoi.", options: ["commuter", "street vendor", "temple", "immigrant"], correct: 0 },
+        { text: "It is a city of broad ______ and spacious parks.", options: ["antenna towers", "monuments", "boulevards", "mosques"], correct: 2 },
+        { text: "Family planning has helped prevent ______.", options: ["air pollution", "noise pollution", "traffic jams", "overpopulation"], correct: 3 },
+        { text: "A(n) ______ is a bicycle with three wheels, with a covered seat at the back of passengers, used as a form of taxi.", options: ["tram", "tube", "pedicab", "tuk-tuk"], correct: 2 },
+        { text: "The tourist attractions in our city can be ______ by public transports.", options: ["reached", "booked", "hired", "missed"], correct: 0 },
+        { text: "The best way to explore the island is to ______ a car.", options: ["hail", "stay at", "check in", "hire"], correct: 3 },
+        { text: "I overslept and ______ the train.", options: ["booked", "missed", "remained", "requested"], correct: 1 },
+        { text: "It's clear that both parties have some degree of ______ with the idea.", options: ["danger", "loneliness", "adventure", "discomfort"], correct: 3 },
+        { text: "There is probably a ______ link between these releasing situations.", options: ["brave", "logical", "serious", "calm"], correct: 1 },
+        { text: "She's not ______ for the level of responsibility she's been given.", options: ["hard-working", "intelligent", "fit", "fear"], correct: 2 },
+        { text: "Why does he ______ looking at his watch?", options: ["keep", "afford", "remember", "decide"], correct: 0 },
+        { text: "He ______ to eat food that is bad for him.", options: ["refuses", "expects", "spends", "avoids"], correct: 0 },
+        { text: "They ______ taking the camera, so they couldn't take any photos.", options: ["regretted", "agreed", "forgot", "managed"], correct: 2 },
+        { text: "My brother ______ to learn Japanese but he gave up after two months.", options: ["stopped", "tried", "denied", "wished"], correct: 1 },
+        { text: "That's a good idea. Where do you ______ going?", options: ["offer", "suggest", "end up", "choose"], correct: 1 },
+        { text: "There's no way we can ______ taking exams. Let's have a trip when we finish.", options: ["postpone", "afford", "avoid", "consider"], correct: 2 },
+        { text: "Thousands of fans packed into the ______ to watch the match.", options: ["lake", "fountain", "stadium", "city hall"], correct: 2 },
+        { text: "I am delighted to say that that ______ will one day be a thing of the past, when the new road is built.", options: ["tube", "temple", "pagoda", "traffic jams"], correct: 3 },
+        { text: "My grandparents arrived here as ______ from Russia in 1910.", options: ["mosques", "immigrants", "antenna towers", "street vendors"], correct: 1 },
+        { text: "Many experts think that there will be ______ changes in the next few decades.", options: ["extraordinary", "effective", "rollout", "alert"], correct: 0 },
+        { text: "Tunnels will also be a smart choice because of the reduction of traffic ______.", options: ["mainstream", "underground", "congestion", "attain"], correct: 2 },
+        { text: "In the future, taxis will be completely ______.", options: ["environmentally-friendly", "friendly-environment", "environmental-friendly", "environment-friendly"], correct: 0 },
+        { text: "Cars will not be the only thing to go ______.", options: ["renewable", "autonomous", "well-accepted", "popular"], correct: 1 },
+        { text: "As technology develops, highways, skylines, subways will be all ______.", options: ["outfitted", "transported", "attained", "transformed"], correct: 3 },
+        { text: "Green energy will be used for all ______ of transport.", options: ["means", "kinds", "types", "sorts"], correct: 0 },
+        { text: "Parts of the river containing rapids and weirs are used for ______ although the park officially bans boats and canoes.", options: ["skiing", "kayaking", "hiking", "sightseeing"], correct: 1 },
+        { text: "Tourist opportunities include sailing, fishing, ______, free diving, snorkeling and relaxing on beaches.", options: ["shopping", "mountain biking", "scuba diving", "horse riding"], correct: 2 },
+        { text: "We prefer ______ to hotels because we can cook meals for ourselves.", options: ["self-catering apartments", "villas", "caravan sites", "hostels"], correct: 0 },
+        { text: "Our tent was so large that they charged us for two ______.", options: ["apartments", "equipment", "campsites", "accommodations"], correct: 2 },
+        { text: "I am writing to ______ about a visit to your youth hostel in Bristol next month.", options: ["tell", "reply", "deal", "enquire"], correct: 3 },
+        { text: "Please tell me whether you have beds ______ for those dates.", options: ["available", "possible", "single", "availability"], correct: 0 },
+        { text: "The Mekong river ______ an important role in the life of the people in Southeast Asia.", options: ["acts", "plays", "takes", "provides"], correct: 1 },
+        { text: "Passengers transport along the river makes a nice contribution to ______ development.", options: ["tourist", "tour", "tour guide", "tourism"], correct: 3 },
+        { text: "______ potential of this river is not fully exploited.", options: ["Geographical", "Navigation", "Fertiliser", "Farming"], correct: 1 },
+        { text: "This river is not only rich in plant and fish diversity but also provides important transport ______ in Vietnam, Cambodia and Laos.", options: ["links", "connection", "ways", "opportunities"], correct: 0 },
+        { text: "I look forward to getting an answer from you in due course so that we can ______ the details of our visit.", options: ["sort out", "end up", "finalise", "recommend"], correct: 2 },
+        { text: "______ air taxi will enable people to travel from one busy urban city to another in record time.", options: ["Cost-effective", "Cost-effectively", "Costly-effective", "Effectively-cost"], correct: 0 },
+        { text: "Since its ______ in fall of 1999, the online service has gained millions of members.", options: ["vehicle", "rollout", "conduct", "sensor"], correct: 1 },
+        { text: "It's the good weather that makes Spain such a popular tourist ______.", options: ["activity", "reach", "attractive", "destination"], correct: 3 },
+        { text: "Because of disruption caused by the snow, many ______ faced long delays.", options: ["commuters", "street vendors", "dwellers", "residents"], correct: 0 },
+        { text: "Illegal ______ are sent back across the border if they are caught.", options: ["citizens", "immigrants", "admirers", "population"], correct: 1 },
+        { text: "The local ______ were angry at the lack of parking spaces.", options: ["tourists", "visitors", "passengers", "residents"], correct: 3 },
+        { text: "He admitted purchasing illegal bootleg CDs from a(n) ______.", options: ["street vendor", "passenger", "government", "council"], correct: 0 },
+        { text: "After that, in their best clothes, they go to a café, or for a walk together in the park or along a ______.", options: ["skyscraper", "boulevard", "city hall", "antenna tower"], correct: 1 },
+        { text: "Thousands of fans packed into the ______ to watch the match.", options: ["monument", "pagoda", "stadium", "mosque"], correct: 2 },
+        { text: "I was stuck in a ______ for an hour yesterday.", options: ["hustle", "fountain", "traffic jam", "overpopulation"], correct: 2 },
+        { text: "The underground is ______ with commuters who travel a long way to work every day.", options: ["serious", "discomfort", "overcrowded", "extraordinary"], correct: 2 },
+        { text: "He suffers from claustrophobia so he never travels on underground trains. (Find the synonym.)", options: ["tube", "pedicab", "tuk-tuk", "tram"], correct: 0 },
+        { text: "The traffic congestion in the city gets worse during the summer. (Find the synonym.)", options: ["hustle", "traffic jam", "overcrowded", "traffic flow"], correct: 1 },
+        // GRAMMAR Test 8 (47 câu)
+        { text: "If I ______ so busy yesterday, I would have visited you.", options: ["were not", "wasn't", "aren't", "hadn't been"], correct: 3 },
+        { text: "She would have gone to the university if she ______.", options: ["has", "will have", "had had", "had"], correct: 2 },
+        { text: "If he had been more careful, he ______.", options: ["would not have had", "would not have had", "does not have", "did not have"], correct: 0 },
+        { text: "If you had stayed at home, there ______.", options: ["would not be", "will not be", "is not", "would not have"], correct: 3 },
+        { text: "If you had done as I told you, I think you ______.", options: ["would succeed", "would have succeeded", "could succeed", "would not have been"], correct: 1 },
+        { text: "If he had got half a mark more, he ______.", options: ["wouldn't fail", "wouldn't have failed", "won't fail", "wouldn't have failed"], correct: 1 },
+        { text: "If I had known you were asleep, I ______ so much noise when I came in.", options: ["didn't make", "wouldn't have made", "won't make", "don't make"], correct: 1 },
+        { text: "I didn't listen to him and I didn't succeed.", options: ["If I listened to him, I would have succeeded.", "If I had listened to him, I'd have succeeded.", "If I had listened to him, I would succeed.", "If I listened to him, I would succeed."], correct: 1 },
+        { text: "I didn't know Kai was in town. I didn't call him for dinner.", options: ["If I had known Kai was in town, I would have called him for dinner.", "I had called Kai for dinner if I had know he was in town.", "I would have called Kai for dinner if I have known he was in town.", "I would call Kai if I had known he was in town."], correct: 0 },
+        { text: "I didn't know this material was useful for our exam, so I didn't watch it.", options: ["If I knew this material was useful, I had watched it.", "If I would have known this material was useful, I had watched it.", "If I had known this material was useful, I would have watched it.", "If I had watched it, I would have known this material was useful."], correct: 2 },
+        { text: "The people ______ at the back couldn't speak.", options: ["to sit", "sitting", "sit", "sits"], correct: 1 },
+        { text: "Minh was the first student ______.", options: ["interview", "interviewed", "to interview", "to be interviewed"], correct: 3 },
+        { text: "The TV ______ by my mother last week is cheap.", options: ["bought", "buy", "to buy", "buying"], correct: 0 },
+        { text: "Most people ______ to the party didn't appear.", options: ["invited", "to invite", "inviting", "invite"], correct: 0 },
+        { text: "That is a company ______ shoes.", options: ["produces", "producing", "to produce", "produce"], correct: 1 },
+        { text: "The cake ______ by his girlfriend is beautiful and lovely.", options: ["make", "to make", "to be made", "made"], correct: 3 },
+        { text: "This system ______ there is very good and successful.", options: ["to use", "use", "used", "using"], correct: 2 },
+        { text: "My mother decided to dispose of the vase ______ yesterday.", options: ["breaking", "broken", "to break", "to be broken"], correct: 1 },
+        { text: "Do you know the song ______ on the radio?", options: ["playing", "which plays", "which is playing", "which is being played"], correct: 3 },
+        { text: "Our solar system is in a galaxy ______ the Milky Way.", options: ["calling", "called", "which is calling", "which called"], correct: 1 },
+        { text: "This student expected ______ the first winner of the Grand Prix.", options: ["be", "being", "to be", "will be"], correct: 2 },
+        { text: "I told her ______ about her wedding. Everything will straighten out.", options: ["don't worry", "not to worry", "no worry", "not worry"], correct: 1 },
+        { text: "She ______ him when he called her.", options: ["pretended not hear", "pretended she heard not", "pretended not to hear", "did not pretend hear"], correct: 2 },
+        { text: "The doctor advised ______ late.", options: ["me not staying up", "me not stay up", "me not to stay up", "I did not stay up"], correct: 2 },
+        { text: "I have heard Dang Thai Son ______ the piano.", options: ["played", "plays", "play", "to play"], correct: 2 },
+        { text: "Do you mind ______ such a long way to work every day?", options: ["to travel", "travel", "to have traveled", "traveling"], correct: 3 },
+        { text: "We tried ______ the fire out but we were unsuccessful. We had to call the fire-brigade.", options: ["putting", "put", "to put", "to have put"], correct: 2 },
+        { text: "It's no use ______ him. He never allows anybody ______ advice.", options: ["advise/give", "advising/to give", "advise/giving", "advise/giving"], correct: 1 },
+        { text: "When you see John, remember ______ it by the window and now it has gone.", options: ["to have given", "giving", "give", "to give"], correct: 3 },
+        { text: "I think they are now accustomed to ______ 12 hours a day.", options: ["work", "to work", "worked", "working"], correct: 3 },
+        { text: "I finally finished ______ at 7:00 pm and served dinner.", options: ["cooking", "being cooked", "to cook", "to be cooked"], correct: 0 },
+        { text: "The nurse suggested ______ two aspirins.", options: ["taking", "being taken", "to take", "to be taken"], correct: 0 },
+        { text: "You should avoid ______ too much TV. It's not good for your eyes.", options: ["watch", "to watch", "watching", "watches"], correct: 2 },
+        { text: "The mechanic needs ______ a new muffler on your car.", options: ["to put", "putting", "to be put", "to putting"], correct: 0 },
+        { text: "When will he be allowed to go home? When will they ______?", options: ["let him go", "let to go", "leave him to go", "leave him"], correct: 0 },
+        { text: "My father has decided ______ a new house.", options: ["find", "to find", "finding", "him find"], correct: 1 },
+        { text: "Mother warned ______ the electric plug.", options: ["her not to touch", "her touching not", "her not to touch", "not to touch"], correct: 2 },
+        { text: "He noticed two thieves ______ out of a shop.", options: ["to come", "are coming", "in coming", "come"], correct: 3 },
+        { text: "The guide encouraged the tourists ______ the Prado Museum Madrid.", options: ["visit", "to visit", "visiting", "to visiting"], correct: 1 },
+        { text: "They postpone ______ an Element School for the lack of finance.", options: ["built", "to build", "building", "builds"], correct: 2 },
+        { text: "If you had driven more carefully, you ______.", options: ["wouldn't have had", "will not have", "would not have", "has"], correct: 0 },
+        { text: "I would have told you more about it if we ______.", options: ["had", "had had", "have had", "have"], correct: 1 },
+        { text: "If I ______ so busy yesterday, I would have visited you.", options: ["were not", "hadn't been", "wasn't", "haven't been"], correct: 1 },
+        { text: "The man ______ over there is working for Google.", options: ["had stood", "stood", "standing", "to stand"], correct: 2 },
+        { text: "I believe here is somebody ______ on the door.", options: ["knocking", "had knocked", "to knock", "knocked"], correct: 0 },
+        { text: "She was the last woman ______ the army.", options: ["joining", "joined", "to be joined", "to join"], correct: 3 }
+    ];
+
+    // Gộp tất cả câu hỏi trắc nghiệm
+    let allMcqQuestions = [...test7Questions, ...test8Questions];
+    
+    // Dữ liệu Writing (Word Form + Transformation) - Test 8
+    const writingData = {
+        wordForm: [
+            { question: "After the children were grown, moving to a smaller house was the ______ thing to do. (logic)", answer: "logical" },
+            { question: "______ is one of the country's most pressing social problems. (Population)", answer: "Overpopulation" },
+            { question: "Many of the ______ have intermarried with the island's original inhabitants. (immigrate)", answer: "immigrants" },
+            { question: "The children were jumping up and down with ______. (excited)", answer: "excitement" },
+            { question: "Isolation and ______ may also restrict the access of older people to podiatry services. (lonely)", answer: "loneliness" },
+            { question: "It's ______ to know I can call my parents any time. (comfortable)", answer: "comfortable" },
+            { question: "She's too young and ______ to go abroad on her own. (experience)", answer: "inexperienced" },
+            { question: "They ______ each other for their ability to collaborate effectively as a team when they worked in a team. (compliment)", answer: "complimented" },
+            { question: "Older people are important ______ to the economy. (contribute)", answer: "contributors" },
+            { question: "______ no one complained about our presentations last week. (expect)", answer: "Unexpectedly" }
+        ],
+        transformation: [
+            { question: "My friends who are studying in Italy will be at the party.", answer: "My friends studying in Italy will be at the party." },
+            { question: "The cake that was selected came from an Italian bakery.", answer: "The cake selected came from an Italian bakery." },
+            { question: "The man who is playing the piano lives in our neighborhood.", answer: "The man playing the piano lives in our neighborhood." },
+            { question: "I didn't attend the class yesterday because I was ill.", answer: "If I hadn't been ill yesterday, I would have attended the class." },
+            { question: "She got up late so she missed the train.", answer: "If she hadn't got up late, she wouldn't have missed the train." },
+            { question: "The document sent to the boss yesterday was very important.", answer: "The document which was sent to the boss yesterday was very important." },
+            { question: "Is there plenty of time?", answer: "There is plenty of time, isn't there?" },
+            { question: "He said to his brother: 'I will correct the exercises for you.'", answer: "He promised to correct the exercises for his brother." },
+            { question: "She doesn't know his telephone number, so she can't contact him.", answer: "If she knew his telephone number, she could contact him." }
+        ]
+    };
+
+    // Hàm xáo trộn mảng
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Hàm xáo trộn thứ tự đáp án cho mỗi câu hỏi
+    function shuffleOptions(question) {
+        const originalOptions = [...question.options];
+        const originalCorrect = question.correct;
+        const correctValue = originalOptions[originalCorrect];
+        
+        // Tạo mảng các cặp {value, index}
+        let items = originalOptions.map((opt, idx) => ({ value: opt, originalIndex: idx }));
+        // Xáo trộn
+        for (let i = items.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [items[i], items[j]] = [items[j], items[i]];
+        }
+        // Tìm vị trí mới của đáp án đúng
+        const newOptions = items.map(item => item.value);
+        const newCorrect = newOptions.findIndex(opt => opt === correctValue);
+        
+        return {
+            text: question.text,
+            options: newOptions,
+            correct: newCorrect
+        };
+    }
+
+    // Tạo danh sách câu hỏi đã xáo trộn đáp án
+    let shuffledQuestions = [];
+    for (let q of allMcqQuestions) {
+        shuffledQuestions.push(shuffleOptions(q));
+    }
+    // Xáo trộn thứ tự câu hỏi
+    shuffledQuestions = shuffleArray(shuffledQuestions);
+    
+    let currentIndex = 0;
+    let waitingForNext = false;
+    let userAnswers = new Array(shuffledQuestions.length).fill(-1);
+    let totalAttempts = 0;
+    let writingVisible = false;
+
+    function updateAttemptDisplay() {
+        const attemptSpan = document.getElementById("attemptCount");
+        if (attemptSpan) attemptSpan.innerText = totalAttempts;
+    }
+
+    function renderWritingSection() {
+        let html = '<div class="writing-section">';
+        html += '<button class="toggle-writing" id="toggleWritingBtn">📝 Ẩn/Hiện phần Writing (Tự luận)</button>';
+        html += '<div id="writingContent" style="display: none;">';
+        
+        // Word Form
+        html += '<div class="writing-title">📖 WORD FORM (10 câu)</div>';
+        for (let i = 0; i < writingData.wordForm.length; i++) {
+            html += `
+                <div class="writing-item">
+                    <div class="writing-question">${i+1}. ${writingData.wordForm[i].question}</div>
+                    <button class="show-answer-btn" data-type="wf" data-idx="${i}">Hiển thị đáp án</button>
+                    <div class="writing-answer" id="wf-answer-${i}" style="display: none;">→ ${writingData.wordForm[i].answer}</div>
+                </div>
+            `;
+        }
+        
+        // Transformation
+        html += '<div class="writing-title" style="margin-top: 20px;">✍️ SENTENCE TRANSFORMATION (9 câu)</div>';
+        for (let i = 0; i < writingData.transformation.length; i++) {
+            html += `
+                <div class="writing-item">
+                    <div class="writing-question">${i+1}. ${writingData.transformation[i].question}</div>
+                    <button class="show-answer-btn" data-type="tf" data-idx="${i}">Hiển thị đáp án</button>
+                    <div class="writing-answer" id="tf-answer-${i}" style="display: none;">→ ${writingData.transformation[i].answer}</div>
+                </div>
+            `;
+        }
+        
+        html += '</div></div>';
+        return html;
+    }
+
+    function renderCurrent() {
+        if (waitingForNext) return;
+        
+        const total = shuffledQuestions.length;
+        const num = currentIndex + 1;
+        const q = shuffledQuestions[currentIndex];
+        const container = document.getElementById("dynamicContent");
+        const selectedAnswer = userAnswers[currentIndex];
+        
+        let optsHtml = "";
+        q.options.forEach((opt, idx) => {
+            let additionalClass = "";
+            if (selectedAnswer !== -1) {
+                if (idx === q.correct) {
+                    additionalClass = "correct-highlight";
+                } else if (idx === selectedAnswer && idx !== q.correct) {
+                    additionalClass = "wrong-highlight";
+                }
+            }
+            optsHtml += `
+                <div class="option-btn ${additionalClass}" data-opt-index="${idx}">
+                    <span class="prefix">${String.fromCharCode(65 + idx)}</span>
+                    <span>${opt}</span>
+                    <span class="feedback-badge" id="fb-${idx}">
+                        ${selectedAnswer !== -1 && idx === selectedAnswer ? (idx === q.correct ? "✅ Đúng" : "❌ Sai") : ""}
+                    </span>
+                </div>
+            `;
+        });
+        
+        const statusClass = selectedAnswer !== -1 ? "answered" : "";
+        const statusText = selectedAnswer !== -1 ? "● Đã trả lời" : "○ Chưa trả lời";
+        
+        container.innerHTML = `
+            <div class="counter">
+                📌 Câu ${num}/${total} (Trắc nghiệm)
+                <span class="question-status ${statusClass}">${statusText}</span>
+            </div>
+            <div class="question-text">${q.text}</div>
+            <div class="options-area" id="optionsArea">
+                ${optsHtml}
+            </div>
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" ${currentIndex === 0 ? 'disabled' : ''}>◀ Quay lại</button>
+                <button class="nav-btn" id="nextBtn" ${currentIndex === total - 1 ? 'disabled' : ''}>Tiếp theo ▶</button>
+            </div>
+            <div class="progress-info">
+                ✅ Chọn đáp án đúng → tự động sang câu tiếp
+            </div>
+            ${renderWritingSection()}
+        `;
+        
+        // Gắn sự kiện cho các nút hiển thị đáp án writing
+        const showAnswerBtns = document.querySelectorAll(".show-answer-btn");
+        showAnswerBtns.forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const type = btn.dataset.type;
+                const idx = parseInt(btn.dataset.idx);
+                const answerDiv = document.getElementById(`${type}-answer-${idx}`);
+                if (answerDiv) {
+                    if (answerDiv.style.display === "none") {
+                        answerDiv.style.display = "block";
+                        btn.innerText = "Ẩn đáp án";
+                    } else {
+                        answerDiv.style.display = "none";
+                        btn.innerText = "Hiển thị đáp án";
+                    }
+                }
+            });
+        });
+        
+        // Toggle writing section
+        const toggleBtn = document.getElementById("toggleWritingBtn");
+        if (toggleBtn) {
+            toggleBtn.addEventListener("click", () => {
+                const writingContent = document.getElementById("writingContent");
+                if (writingContent) {
+                    writingVisible = !writingVisible;
+                    writingContent.style.display = writingVisible ? "block" : "none";
+                }
+            });
+        }
+        const writingContent = document.getElementById("writingContent");
+        if (writingContent) writingContent.style.display = "none";
+        
+        // Gắn sự kiện cho các đáp án trắc nghiệm
+        const optDivs = document.querySelectorAll(".option-btn");
+        optDivs.forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                if (waitingForNext) return;
+                const selected = parseInt(btn.dataset.optIndex);
+                const isCorrect = (selected === q.correct);
+                
+                totalAttempts++;
+                updateAttemptDisplay();
+                userAnswers[currentIndex] = selected;
+                
+                if (!isCorrect) {
+                    renderCurrent();
+                    const fbSpan = document.getElementById(`fb-${selected}`);
+                    if (fbSpan) {
+                        fbSpan.innerText = "❌ Sai!";
+                        fbSpan.style.color = "#c0392b";
+                        setTimeout(() => {
+                            if (fbSpan && userAnswers[currentIndex] === selected) {
+                                fbSpan.innerText = "❌ Sai";
+                            }
+                        }, 800);
+                    }
+                } else {
+                    renderCurrent();
+                    waitingForNext = true;
+                    setTimeout(() => {
+                        if (currentIndex < total - 1) {
+                            currentIndex++;
+                        }
+                        waitingForNext = false;
+                        renderCurrent();
+                    }, 500);
+                }
+            });
+        });
+        
+        const prevBtn = document.getElementById("prevBtn");
+        if (prevBtn) {
+            prevBtn.addEventListener("click", () => {
+                if (waitingForNext) return;
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    renderCurrent();
+                }
+            });
+        }
+        
+        const nextBtn = document.getElementById("nextBtn");
+        if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+                if (waitingForNext) return;
+                if (currentIndex < total - 1) {
+                    currentIndex++;
+                    renderCurrent();
+                }
+            });
+        }
+    }
+
+    renderCurrent();
+</script>
+</body>
+</html>
